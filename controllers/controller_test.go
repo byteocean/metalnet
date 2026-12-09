@@ -1017,6 +1017,16 @@ var _ = Describe("Network Controller", Label("network"), Ordered, func() {
 			Expect(remainingIface.Spec.VNI).To(Equal(uint32(vniC)))
 			Expect(remainingIface.Spec.IPv4).NotTo(BeNil())
 			Expect(*remainingIface.Spec.IPv4).To(Equal(prefixC.Addr()))
+
+			By("removing A's remote peering while C still imports B")
+			base = netA.DeepCopy()
+			netA.Spec.PeeredIDs = []int32{vniC}
+			Expect(k8sClient.Patch(ctx, netA, client.MergeFrom(base))).To(Succeed())
+			Expect(networkReconcile(ctx, *netA)).To(Succeed())
+			Expect(metalnetCache.GetPendingPeeredVNIs(uint32(vniA)).UnsortedList()).To(ConsistOf(uint32(vniC)))
+			Expect(metalnetCache.IsVniPeered(uint32(vniB))).To(BeTrue())
+			Expect(metalbondRouteUtil.IsSubscribed(ctx, mb.VNI(vniB))).To(BeTrue())
+			expectRoute(vniC, prefixB, vniB, hopB.TargetAddress)
 		})
 
 		It("should preserve a remote subscription until its last local peering is removed", func() {

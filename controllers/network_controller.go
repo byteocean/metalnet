@@ -428,19 +428,17 @@ func (r *NetworkReconciler) reconcilePeeredVNIs(ctx context.Context, log logr.Lo
 					errs = append(errs, err)
 					continue
 				}
-			} else if peeredVniAvail.Spec.InUse && ownVniAvail {
+			}
+			if ownVniAvail {
 				if err := r.MetalnetMBClient.CleanupNotPeeredRoutes(vni); err != nil {
 					errs = append(errs, err)
 					continue
 				}
-				if err := r.MetalnetMBClient.CleanupNotPeeredRoutes(peeredVNI); err != nil {
-					errs = append(errs, err)
-					continue
-				}
-			} else {
-				if err := r.MetalnetMBClient.CleanupNotPeeredRoutes(vni); err != nil {
-					errs = append(errs, err)
-					continue
+				if peeredVniAvail.Spec.InUse {
+					if err := r.MetalnetMBClient.CleanupNotPeeredRoutes(peeredVNI); err != nil {
+						errs = append(errs, err)
+						continue
+					}
 				}
 			}
 
