@@ -994,6 +994,8 @@ var _ = Describe("Network Controller", Label("network"), Ordered, func() {
 			peersA, _ := metalnetCache.GetPeerVnis(uint32(vniA))
 			Expect(peersA).To(BeEmpty())
 			Expect(metalnetCache.GetPendingPeeredVNIs(uint32(vniA)).UnsortedList()).To(ConsistOf(uint32(vniB), uint32(vniC)))
+			// A must not retain Ready statuses for its purged peerings.
+			Eventually(Object(netA)).Should(HaveField("Status.Peerings", BeEmpty()))
 			Expect(metalnetCache.GetPeeringVnis(uint32(vniB)).UnsortedList()).To(ConsistOf(uint32(vniC)))
 			// Check before reconciling C, so it cannot repair a lost subscription.
 			expectSubscriptions()
